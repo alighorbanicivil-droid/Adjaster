@@ -1,0 +1,165 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TOPO ADJUSTER</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0a3d4a">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6.0.4/dist/d3-delaunay.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--ink:#15232b;--mute:#5b6b74;--line:#d5dee2;--main:#0f5563;--soft:#f3f6f7}
+*{box-sizing:border-box}body{margin:0;font:14px/1.7 Vazirmatn,Tahoma,sans-serif;background:#e9eef0;color:var(--ink)}
+header{background:var(--main);color:#fff;padding:10px 16px;font-weight:700;font-size:17px;border-bottom:3px solid #e0a11b}header small{font-weight:400;font-size:12px;margin-inline-start:12px;opacity:.85}
+main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:12px;padding:12px}@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);padding:8px}}
+section{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:12px}
+h2{font-size:14px;margin:-12px -14px 10px;padding:7px 14px;background:var(--soft);border-bottom:1px solid var(--line);color:var(--main)}
+label{display:flex;justify-content:space-between;gap:8px;margin:6px 0;align-items:center}
+input,select,button{font:inherit;color:inherit}input[type=number],select{border:1px solid #b9c7cd;border-radius:4px;padding:2px 8px;background:#fff}input[type=number]{width:88px;direction:ltr}select{max-width:170px}
+input[type=file]{width:100%;border:1px dashed #9fb3bb;border-radius:4px;padding:8px;background:var(--soft)}input[type=checkbox]{accent-color:var(--main)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mute)}
+button{padding:4px 12px;margin:3px;border:1px solid #9fb3bb;border-radius:4px;background:#fff;cursor:pointer}button:hover{background:var(--soft)}button:disabled{opacity:.5}
+#run{background:var(--main);border-color:var(--main);color:#fff;font-weight:700;width:60%}
+:focus-visible{outline:2px solid #e0a11b;outline-offset:1px}#st,#pick{color:var(--mute);min-height:1.7em;overflow-wrap:anywhere}
+#layers{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;margin-bottom:6px}#layers label{gap:4px;margin:0;font-weight:700}
+canvas{display:block;width:100%;height:65vh;touch-action:none;cursor:crosshair;border:1px solid var(--line);background:linear-gradient(#eef2f3 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#eef2f3 1px,transparent 1px) 0 0/32px 32px,#fff}
+#ex button{direction:ltr}.t{overflow:auto;max-height:340px}
+table{border-collapse:collapse;direction:ltr;width:100%;font-variant-numeric:tabular-nums;font-size:13px}td,th{border:1px solid var(--line);padding:3px 8px;white-space:nowrap}th{background:#e3ecee;position:sticky;top:0}tr:nth-child(even) td{background:var(--soft)}
+#rep table{direction:rtl;max-width:420px;margin-bottom:8px}
+
+:root{--ink:#17252f;--mute:#657680;--line:#e1e8ec;--main:#0d6b73;--soft:#f4f8f9}
+body{background:linear-gradient(180deg,#e3eef0,#f5f7f8 340px) no-repeat #f5f7f8}
+header{background:repeating-radial-gradient(circle at 8% 130%,transparent 0 17px,#ffffff17 18px 19px),linear-gradient(120deg,#0a3d4a,#0d6b73);padding:22px 20px;font-size:22px;letter-spacing:.5px;border-bottom:4px solid #f0a830}
+header small{display:block;margin:4px 0 0;letter-spacing:0}
+main{max-width:1280px;margin:auto;gap:16px;padding:16px}@media(max-width:760px){main{padding:10px}}
+section{border-radius:16px;box-shadow:0 4px 18px #12414d14;padding:16px;margin-bottom:16px;overflow:hidden}
+h2{margin:-16px -16px 14px;padding:11px 16px;background:#fff;font-size:15px;display:flex;align-items:center;gap:8px}h2:before{content:"";width:5px;height:18px;border-radius:3px;background:#f0a830}
+label{margin:9px 0}input[type=number],input[type=text],select{min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:4px 10px}input[type=text]{flex:1;min-width:0}
+input[type=file]{border:2px dashed #a9cbd0;border-radius:12px;padding:12px}
+input[type=file]::file-selector-button{font:inherit;border:0;border-radius:8px;background:var(--main);color:#fff;padding:5px 14px;margin-inline-end:10px}
+details{border-top:1px solid var(--line);padding-top:8px}
+button{min-height:38px;border:1px solid #bfd6da;border-radius:10px;color:var(--main);font-weight:700;transition:.15s}button:hover{background:#e6f2f3;border-color:var(--main)}
+#run{width:calc(68% - 6px);min-height:46px;border:0;background:linear-gradient(120deg,#0d6b73,#14919b);color:#fff;box-shadow:0 5px 14px #0d6b7350}#stop{width:calc(32% - 6px);min-height:46px;color:#a23b3b}
+#layers label{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:2px 10px}#layers{gap:6px}
+canvas,.t{border-radius:12px}
+#ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}#ex:empty{display:none}#ex button{margin:0;font-size:12px;overflow-wrap:anywhere}
+th{background:#0d6b73;color:#fff;border-color:#0d6b73}
+</style></head><body><header><bdi>TOPO ADJUSTER</bdi><small>درونیابی و اصلاح ارتفاع نقاط توپوگرافی</small></header><main><div>
+<section><h2>۱. نقاط توپوگرافی</h2><input type="file" id="fp" accept=".txt,.csv,.xlsx,.xls,.dxf"><div id="tn"></div><button id="del">حذف توپوگرافی ذخیره‌شده</button>
+<details><summary>تنظیم ستون‌ها و جداکننده</summary><label>جداکننده<select id="sep"><option value="">خودکار</option><option value=",">کاما</option><option value=";">سمیکالن</option><option value="t">تب</option><option value="s">فاصله</option></select></label>
+<label>ستون شماره (۰=ندارد)<input type="number" id="ci"></label><label>ستون X (شرق)<input type="number" id="cx"></label><label>ستون Y (شمال)<input type="number" id="cy"></label><label>ستون Z<input type="number" id="cz"></label><label>ستون توضیحات (۰=ندارد)<input type="number" id="cd"></label></details></section>
+<section><h2>۲. سطح پروژه (اکس و طرفین، یک فایل)</h2><label>نام خیابان<input type="text" id="sn" placeholder="مثلاً S1"></label><input type="file" id="fl" accept=".dxf,.csv,.txt"><details><summary>تنظیم ستون‌ها</summary><label>ستون X<input type="number" id="lx"></label><label>ستون Y<input type="number" id="ly"></label><label>ستون Z<input type="number" id="lz"></label></details><div id="li"></div></section>
+<section><h2>۳. تنظیمات و پردازش</h2>
+<label>فاصله شبکه (m)<input type="number" id="grid" value="0.5" step="0.1"></label>
+<label>حد نقطه نزدیک (m)<input type="number" id="near" value="0.2" step="0.05"></label>
+<label>اصلاح نزدیک (cm)<input type="number" id="cn" value="2"></label><label>اصلاح دور (cm)<input type="number" id="cf" value="5"></label>
+<label>تلرانس ΔZ (m)<input type="number" id="tol" value="0.000001" step="0.001"></label>
+<label>حداکثر ضلع مثلث (m، ۰=آزاد)<input type="number" id="edge" value="0"></label>
+<label>حداکثر ضلع مثلث سطح پروژه (m، ۰=آزاد)<input type="number" id="off" value="0"></label>
+<label>خاکبرداری<select id="sc"><option value="1">افزایش</option><option value="-1">کاهش</option></select></label>
+<label>خاکریزی<select id="sf"><option value="-1">کاهش</option><option value="1">افزایش</option></select></label>
+<label>اعمال اصلاح<select id="mode"><option value="both">هر دو</option><option value="cut">فقط خاکبرداری</option><option value="fill">فقط خاکریزی</option><option value="none">غیرفعال</option></select></label>
+<button id="run">پردازش</button><button id="stop">لغو</button><div id="st"></div></section></div>
+<div><section><h2>نمای پلان</h2><div id="layers"></div><canvas id="cv"></canvas><button id="fit">نمای کامل</button><div id="pick" dir="ltr"></div></section>
+<section><h2>خروجی</h2><label>توضیحات نقاط جدید<input type="text" id="nd" value="INTERP" placeholder="متن را تایپ کنید"></label><label>ترتیب ستون‌ها<select id="ord"><option>PNEZD</option><option>PENZD</option><option>NEZ</option><option>ENZ</option></select></label><label>جداکننده TXT<select id="os"><option value=",">کاما</option><option value=" ">فاصله</option><option value="&#9;">تب</option></select></label><label>نسخهٔ قبل از اصلاح هم (برای کنترل)<input type="checkbox" id="raw"></label><div id="ex"></div></section>
+<section><h2>آرشیو</h2><div id="arc"></div><button id="bk">دانلود پشتیبان آرشیو</button><label>بازیابی پشتیبان<input type="file" id="rs" accept=".json"></label></section><section><h2>گزارش</h2><div id="rep">فایل نقاط را انتخاب کنید.</div><div class="t" id="tb"></div></section></div></main>
+<script id="core">
+const norm=s=>String(s).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/٫/g,'.').trim();
+const num=s=>{s=norm(s??'');return s!==''&&isFinite(+s)?+s:NaN};
+function split(line,sep){line=line.trim();if(!sep)sep=line.includes('\t')?'t':line.includes(';')?';':/[,،]/.test(line)?',':'s';return line.split(sep==='t'?'\t':sep==='s'?/\s+/:sep===','?/[,،]/:sep).map(x=>x.trim())}
+function dxf(text){const l=text.split(/\r?\n/),out={points:[],lines:[],other:{}};let e=null,poly=null,on=false;
+const flush=()=>{if(!e)return;const g=e.g,p=(a,b,c)=>({x:+g[a],y:+g[b],z:+(g[c]||0),raw:[g[a],g[b],g[c]||'0'],desc:e.t==='POINT'?'':g[8]||''});
+if(e.t==='POINT')out.points.push(p(10,20,30));else if(e.t==='LINE')out.lines.push([p(10,20,30),p(11,21,31)]);else if(e.t==='POLYLINE')poly=[];else if(e.t==='VERTEX'&&poly){if(!(+g[70]&128&&!(+g[70]&64)))poly.push(p(10,20,30))}else if(e.t==='3DFACE'){const q=[p(10,20,30),p(11,21,31),p(12,22,32)];(out.faces=out.faces||[]).push(q);const w=p(13,23,33);if(w.x!==q[2].x||w.y!==q[2].y)out.faces.push([q[0],q[2],w])}else if(e.t==='SEQEND'){if(poly&&poly.length>1)out.lines.push(poly);poly=null}else out.other[e.t]=(out.other[e.t]||0)+1};
+for(let i=0;i+1<l.length;i+=2){const c=+l[i],v=l[i+1].trim();if(c===0){flush();e=null;if(v==='ENDSEC')on=false;else if(on)e={t:v,g:{}}}else if(c===2&&v==='ENTITIES')on=true;else if(e)e.g[c]=v}return out}
+function raster(u,T,edge,x0,y0,nx,ny,g){const Z=new Float64Array(nx*ny).fill(NaN);let skipped=0;
+for(let k=0;k<T.length;k+=3){const a=u[T[k]],b=u[T[k+1]],c=u[T[k+2]];if(edge>0&&[[a,b],[b,c],[c,a]].some(([p,q])=>Math.hypot(p.x-q.x,p.y-q.y)>edge)){skipped++;continue}
+const ax=a.x-x0,ay=a.y-y0,bx=b.x-x0-ax,by=b.y-y0-ay,cx=c.x-x0-ax,cy=c.y-y0-ay,D=bx*cy-cx*by;if(!D)continue;
+for(let j=Math.max(0,Math.ceil((ay+Math.min(0,by,cy))/g-1e-9));j<ny&&j<=(ay+Math.max(0,by,cy))/g+1e-9;j++)for(let i=Math.max(0,Math.ceil((ax+Math.min(0,bx,cx))/g-1e-9));i<nx&&i<=(ax+Math.max(0,bx,cx))/g+1e-9;i++){const px=i*g-ax,py=j*g-ay,v=(px*cy-cx*py)/D,w=(bx*py-px*by)/D;if(v>=-1e-9&&w>=-1e-9&&v+w<=1+1e-9)Z[j*nx+i]=a.z+v*(b.z-a.z)+w*(c.z-a.z)}}
+return{Z,skipped}}
+function adjust(zi,zp,d,s){const near=d<=s.near+1e-9;if(zp===null)return{cat:'no-line',near,corr:0,z:zi};const dz=zi-zp,cat=Math.abs(dz)<=s.tol?'match':dz>0?'cut':'fill';
+const on=cat!=='match'&&(s.mode==='both'||s.mode===cat);const corr=on?(cat==='cut'?s.sc:s.sf)*(near?s.cn:s.cf)/100:0;return{cat,near,corr,z:zi+corr}}
+</script>
+<script>
+const $=i=>document.getElementById(i);let rows=[],dx=null,pts=[],bad=[],dups=0,line=[],res=[],stop=false,view,tri=null;
+const COL={orig:'#444',same:'#1668c5',cut:'#e0701b',fill:'#23884a',tin:'#c3cdd1'};
+$('layers').innerHTML=[['orig','اولیه'],['same','بدون اصلاح'],['cut','خاکبرداری'],['fill','خاکریزی'],['tin','TIN'],['mesh','شبکه'],['axis','سطح پروژه']].map(([k,n])=>`<label style="display:inline-flex;color:${COL[k]||'#000'}"><input type="checkbox" id="L_${k}" ${k==='mesh'?'':'checked'}>${n}</label> `).join('')+'<span>■ نزدیک، ● دور</span>';
+const table=(h,r)=>`<table><tr>${h.map(x=>`<th>${x}`).join('')}${r.map(a=>'<tr>'+a.map(x=>`<td>${String(x).replace(/</g,'&lt;')}`).join('')).join('')}</table>`;
+const read=f=>f.text();
+const pre=s=>{const v=$('sn').value.trim().replace(/[\\/:*?"<>|,;\s]+/g,'_');return v?v+s:''};
+let topoName='',surfName='';const COLS=['ci','cx','cy','cz','cd','sep'];
+const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('topo-adjuster',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>no(o.error);o.onsuccess=()=>{const tx=o.result.transaction('s',mode),q=fn(tx.objectStore('s'));tx.oncomplete=()=>{o.result.close();ok(q.result)};tx.onerror=tx.onabort=()=>no(tx.error)}});
+async function keep(){try{await idb('readwrite',s=>s.put({name:topoName,rows,dx,cols:COLS.map(i=>$(i).value)},'topo'));await idb('readwrite',s=>s.put({type:'topo',name:topoName,date:Date.now(),src:src()},'topo:'+topoName));listArc();$('tn').textContent='ذخیره شد: '+topoName}catch{$('tn').textContent='⚠ ذخیره در این مرورگر ممکن نشد؛ با بستن صفحه پاک می‌شود.'}}
+$('fp').onchange=async e=>{const f=e.target.files[0];if(!f)return;dx=null;rows=[];topoName=f.name;if(/\.dxf$/i.test(f.name))dx=dxf(await read(f));else if(/\.xlsx?$/i.test(f.name)){const w=XLSX.read(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,raw:true}).map(r=>Array.from(r,v=>String(v??'')))}else rows=(await read(f)).split(/\r?\n/);
+if(!dx){const s=rows.map(r=>Array.isArray(r)?r:split(r,$('sep').value)).find(r=>r.filter(v=>!isNaN(num(v))).length>=3)||[];const code=s.length===4&&isNaN(num(s[3])),id=s.length>=4&&!code?1:0;$('cd').value=code?4:s.length>=5?5:0;$('ci').value=id;$('cx').value=id+1;$('cy').value=id+2;$('cz').value=id+3}parse();keep()};
+function parse(){pts=[];bad=[];res=[];tri=null;$('ex').innerHTML='';const c=['cx','cy','cz'].map(i=>+$(i).value-1),ci=+$('ci').value-1,cd=+$('cd').value-1;
+if(dx)pts=dx.points.map((p,i)=>({...p,id:String(i+1)}));else rows.forEach((r,n)=>{const a=Array.isArray(r)?r:split(r,$('sep').value);if(!a.join('').trim())return;const raw=c.map(i=>norm(a[i]??'')),v=raw.map(num);if(v.some(isNaN))bad.push([n+1,a.join(' ')]);else{let desc=cd>=0?String(a[cd]??''):'';if(cd>Math.max(ci,...c)&&!Array.isArray(r)&&['','s'].includes($('sep').value)&&!/[\t;,،]/.test(r))desc=a.slice(cd).join(' ');pts.push({desc,x:v[0],y:v[1],z:v[2],raw,id:ci>=0?a[ci]:String(pts.length+1)})}});
+const seen=new Map();dups=0;let conflict=0;for(const p of pts){const k=Math.round(p.x*1000)+'_'+Math.round(p.y*1000);p.dup=seen.has(k);if(p.dup){dups++;if(Math.abs(seen.get(k)-p.z)>.001)conflict++}else seen.set(k,p.z)}
+$('rep').innerHTML=`نقاط معتبر: ${pts.length} | تکراری: ${dups} (با Z متناقض: ${conflict}، فقط اولی در TIN) | ردیف نامعتبر: ${bad.length}`+(dx?` | سایر عناصر DXF (استفاده نشده): ${JSON.stringify(dx.other)}`:'');
+$('tb').innerHTML=table(['ID','X','Y','Z','Description'],pts.slice(0,20).map(p=>[p.id,...p.raw,p.desc||'']))+(bad.length?table(['ردیف نامعتبر','متن'],bad):'');estimate();fit()}
+for(const i of['ci','cx','cy','cz','cd','sep'])$(i).onchange=()=>{parse();if(topoName)keep()};
+function bounds(){const b=[Infinity,Infinity,-Infinity,-Infinity];for(const p of pts){b[0]=Math.min(b[0],p.x);b[1]=Math.min(b[1],p.y);b[2]=Math.max(b[2],p.x);b[3]=Math.max(b[3],p.y)}return b}
+function estimate(){const b=bounds(),g=+$('grid').value;if(pts.length&&g>0)$('st').textContent=`گره‌های شبکه در کادر: حدود ${(Math.floor((b[2]-b[0])/g)+1)*(Math.floor((b[3]-b[1])/g)+1)}`}
+$('grid').onchange=estimate;
+let lrows=[],ldx=null,dT=[];
+$('fl').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await read(f);surfName=f.name;ldx=/\.dxf$/i.test(f.name)?dxf(t):null;lrows=t.split(/\r?\n/);
+if(!ldx){const s=lrows.map(x=>split(x)).find(x=>x.filter(v=>!isNaN(num(v))).length>=3)||[];const code=s.length===4&&isNaN(num(s[3])),id=s.length>=4&&!code?1:0;$('lx').value=id+1;$('ly').value=id+2;$('lz').value=id+3}parseLine()};
+function parseLine(){let skip=0,clash=0,all=[],faces=ldx?.faces;if(faces)all=faces.flat();else if(ldx)all=[...ldx.points,...ldx.lines.flat()];else{const c=['lx','ly','lz'].map(i=>+$(i).value-1);for(const x of lrows){if(!x.trim())continue;const a=split(x),[X,Y,Z]=c.map(i=>num(a[i]));if([X,Y,Z].some(isNaN))skip++;else all.push({x:X,y:Y,z:Z})}}
+const m=new Map(),ix=[];line=[];for(const p of all){const k=Math.round(p.x*1000)+'_'+Math.round(p.y*1000);if(!m.has(k)){m.set(k,line.length);line.push(p)}else if(Math.abs(line[m.get(k)].z-p.z)>.001)clash++;ix.push(m.get(k))}
+dT=faces?ix:line.length>2?Array.from(new d3.Delaunay(Float64Array.from(line.flatMap(p=>[p.x-line[0].x,p.y-line[0].y]))).triangles):[];
+res=[];$('ex').innerHTML='';$('li').textContent=dT.length?`${line.length} نقطه سطح، ${dT.length/3} مثلث`+(skip?`، ${skip} ردیف نامعتبر`:'')+(clash?` ⚠ ${clash} نقطه با X,Y تکراری و Z متفاوت`:'')+(line.every(p=>p.z===0)?' ⚠ همه ارتفاع‌ها صفر است':''):'سطح ساخته نشد: حداقل ۳ نقطه غیرهم‌خط لازم است.';fit()}
+for(const i of['lx','ly','lz'])$(i).onchange=parseLine;
+$('del').onclick=async()=>{if($('del').dataset.ok!=='1'){$('del').dataset.ok='1';$('del').textContent='برای تأیید حذف دوباره بزنید';return}try{await idb('readwrite',s=>s.delete('topo'))}catch{}location.reload()};
+$('stop').onclick=()=>stop=true;
+$('run').onclick=async()=>{const s={};for(const i of['grid','near','cn','cf','tol','edge','off','sc','sf'])s[i]=num($(i).value);s.mode=$('mode').value;
+const u=pts.filter(p=>!p.dup),g=s.grid;if(u.length<3||!dT.length||!(g>0)||Object.values(s).some(v=>Number.isNaN(v)))return $('st').textContent='حداقل ۳ نقطه، سطح پروژه و تنظیمات معتبر لازم است.';
+const[x0,y0,x1,y1]=bounds(),nx=Math.floor((x1-x0)/g+1e-9)+1,ny=Math.floor((y1-y0)/g+1e-9)+1;if(nx*ny>2e6)return $('st').textContent='شبکه بیش از ۲ میلیون گره است؛ فاصله شبکه را بزرگ‌تر کنید.';
+stop=false;$('run').disabled=true;res=[];$('ex').innerHTML='';
+const d=new d3.Delaunay(Float64Array.from(u.flatMap(p=>[p.x-x0,p.y-y0]))),T=d.triangles,{Z,skipped}=raster(u,T,s.edge,x0,y0,nx,ny,g),P0=raster(line,dT,ldx?.faces?0:s.off,x0,y0,nx,ny,g).Z;tri={u,T};let t=performance.now();
+const pause=async m=>{if(performance.now()-t>60){$('st').textContent=m;await new Promise(r=>setTimeout(r));t=performance.now()}};
+let last=0,out=0,same=0,outS=0;for(let n=0;n<Z.length&&!stop;n++){if(isNaN(Z[n])){out++;continue}const lx=(n%nx)*g,ly=Math.floor(n/nx)*g,x=x0+lx,y=y0+ly;last=d.find(lx,ly,last);const dist=Math.hypot(u[last].x-x,u[last].y-y);if(dist<.001){same++;continue}if(isNaN(P0[n])){outS++;continue}
+const zp=isNaN(P0[n])?null:P0[n];res.push({id:pre('-')+'N'+(res.length+1),x,y,zi:Z[n],zp,dist,desc_point:u[last].desc||'',...adjust(Z[n],zp,dist,s)});if(!(n%500))await pause(`پردازش ${Math.round(n/Z.length*100)}٪`)}
+$('run').disabled=false;if(stop){res=[];fit();return $('st').textContent='لغو شد.'}const q={out,same,skipped,outS};report(q);saveJob(q);fit()};
+const f3=v=>v===null?'':v.toFixed(4);
+function report(q){const n=f=>res.filter(f).length;let lo=Infinity,hi=-Infinity;for(const r of res)if(r.zp!==null){lo=Math.min(lo,r.zi-r.zp);hi=Math.max(hi,r.zi-r.zp)}
+$('rep').innerHTML=table(['شرح','مقدار'],[['نقاط اولیه',pts.length],['تکراری ورودی',dups],['ردیف نامعتبر',bad.length],['نقاط جدید',res.length],['منطبق بر نقطه اولیه (حذف)',q.same],['گره خارج از TIN',q.out],['مثلث حذف‌شده (ضلع بلند)',q.skipped],['گره خارج از خیابان (ساخته نشد)',q.outS],['خاکبرداری',n(r=>r.cat==='cut')],['خاکریزی',n(r=>r.cat==='fill')],['منطبق بر پروژه',n(r=>r.cat==='match')],['بدون ارتفاع پروژه',n(r=>r.cat==='no-line')],['نزدیک',n(r=>r.near)],['دور',n(r=>!r.near)],['اصلاح‌شده',n(r=>r.corr)],['ΔZ کمینه',isFinite(lo)?f3(lo):'-'],['ΔZ بیشینه',isFinite(hi)?f3(hi):'-']]);
+$('tb').innerHTML=table(['Point ID','X','Y','Z Original','Z Interpolated','Project Z','Distance','Category','Correction','Z Final','Description'],res.slice(0,300).map(r=>[r.id,f3(r.x),f3(r.y),'',f3(r.zi),f3(r.zp),f3(r.dist),r.cat+(r.near?' near':' far'),r.corr,f3(r.z),desc(r)]));
+$('st').textContent='پایان. جدول ۳۰۰ ردیف اول را نشان می‌دهد؛ همه در خروجی Excel هستند.';exportsUI()}
+function desc(){return $('nd').value.trim()}
+function sets(){const O=pts.map(p=>({id:p.id,x:p.raw[0],y:p.raw[1],z:p.raw[2],l:'ORIGINAL',d:p.desc||''})),m=(z,l)=>res.map(r=>({id:r.id,x:f3(r.x),y:f3(r.y),z:f3(r[z]),l:l||(r.corr?'NEW_'+r.cat.toUpperCase():'NEW_UNCHANGED'),d:desc(r)}));const F=m('z');return{'new_points_adjusted':F,'all_points_adjusted':O.concat(F),'original':O,...($('raw').checked?{'before_adjustment':m('zi','NEW_INTERP')}:{})}}
+const rowOf=p=>({PNEZD:[p.id,p.y,p.x,p.z,p.d],PENZD:[p.id,p.x,p.y,p.z,p.d],NEZ:[p.y,p.x,p.z],ENZ:[p.x,p.y,p.z]})[$('ord').value];
+function save(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}
+function report_file(){const esc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const set=[['نام خیابان',$('sn').value],['فایل نقاط',topoName],['فایل سطح پروژه',surfName],['تاریخ',new Date().toLocaleString('fa-IR')],['توضیحات نقاط جدید',desc()]];
+for(const i of['grid','near','cn','cf','tol','edge','off','sc','sf','mode']){const e=$(i);set.push([e.parentNode.firstChild.textContent,e.selectedOptions?e.selectedOptions[0].text:e.value])}
+save(pre('_')+'topo-report.html',`<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گزارش TOPO ADJUSTER</title><style>body{font:14px Tahoma,sans-serif;margin:24px}table{border-collapse:collapse;margin-bottom:16px}td,th{border:1px solid #999;padding:4px 10px}img{max-width:100%;border:1px solid #999}</style><h1>گزارش پردازش نقاط توپوگرافی</h1><h2>مشخصات و تنظیمات</h2><table>${set.map(([k,v])=>`<tr><th>${esc(k)}<td>${esc(v)}`).join('')}</table><h2>نتایج</h2>${$('rep').innerHTML}<h2>پلان</h2><img src="${cv.toDataURL()}">`)}
+function exportsUI(){$('ex').innerHTML='';const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;$('ex').append(b)};
+for(const k of Object.keys(sets()))for(const ext of['csv','txt','dxf'])add(`${k}.${ext}`,()=>{const S=sets()[k],sep=ext==='csv'?',':$('os').value;save(`${pre('_')}${k}.${ext}`,(ext==='csv'?'\ufeff':'')+(ext==='dxf'?'0\nSECTION\n2\nENTITIES\n'+S.map(p=>`0\nPOINT\n8\n${p.l}\n10\n${p.x}\n20\n${p.y}\n30\n${p.z}\n`).join('')+'0\nENDSEC\n0\nEOF\n':S.map(p=>rowOf(p).map(v=>String(v).replaceAll(sep,'_')).join(sep)).join('\r\n')))});
+add('دانلود گزارش',report_file);add('Excel کامل',()=>{const w=XLSX.utils.book_new(),S=sets();for(const k of Object.keys(S).filter(k=>k!=='all_points_adjusted'))XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(S[k].map(({d,...o})=>({...o,Description:d}))),k);XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(res.map(r=>({...r,Description:desc(r)}))),'details');XLSX.writeFile(w,pre('_')+'topo.xlsx')})}
+const cv=$('cv'),g2=cv.getContext('2d'),P=(x,y)=>[(x-view.x)*view.k+cv.width/2,cv.height/2-(y-view.y)*view.k];
+function fit(){cv.width=cv.clientWidth;cv.height=cv.clientHeight;if(!pts.length)return;const b=bounds();view={x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,k:.9*Math.min(cv.width/(b[2]-b[0]||1),cv.height/(b[3]-b[1]||1))};draw()}
+const on=k=>$('L_'+k).checked;
+function path(a,c){g2.strokeStyle=c;g2.beginPath();a.forEach((p,i)=>g2[i?'lineTo':'moveTo'](...P(p.x,p.y)));g2.stroke()}
+function dot(p,c,sq,r){const[a,b]=P(p.x,p.y);if(a<0||b<0||a>cv.width||b>cv.height)return;g2.fillStyle=c;if(sq)g2.fillRect(a-r,b-r,2*r,2*r);else{g2.beginPath();g2.arc(a,b,r,0,7);g2.fill()}}
+function draw(){g2.clearRect(0,0,cv.width,cv.height);if(!view)return;if(tri&&on('tin'))for(let k=0;k<tri.T.length;k+=3){const q=[0,1,2].map(i=>tri.u[tri.T[k+i]]);path([...q,q[0]],COL.tin)}
+if(on('mesh')){const R=new Map(),C=new Map();for(const r of res){for(const[M,k]of[[R,r.y],[C,r.x]]){if(!M.has(k))M.set(k,[]);M.get(k).push(r)}}for(const M of[R,C])for(const a of M.values())path(a,'#dbe3e6')}
+for(const r of res){const k=r.corr?r.cat:'same';if(on(k))dot(r,COL[k],r.near,2)}if(on('orig'))for(const p of pts)dot(p,COL.orig,false,4);if(on('axis'))for(let k=0;k<dT.length;k+=3){const q=[0,1,2].map(i=>line[dT[k+i]]);path([...q,q[0]],'#b0184f')}}
+$('raw').onchange=()=>{if(res.length)exportsUI()};$('layers').onchange=draw;$('fit').onclick=fit;
+function zoom(f){if(view){view.k*=f;draw()}}cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2)};
+const ptr=new Map();let moved=0;cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,e);moved=0};
+cv.onpointermove=e=>{const o=ptr.get(e.pointerId);if(!o||!view)return;const q=[...ptr.values()].find(p=>p.pointerId!==e.pointerId);moved+=Math.abs(e.clientX-o.clientX)+Math.abs(e.clientY-o.clientY);ptr.set(e.pointerId,e);if(q)zoom(Math.hypot(e.clientX-q.clientX,e.clientY-q.clientY)/(Math.hypot(o.clientX-q.clientX,o.clientY-q.clientY)||1));else{view.x-=(e.clientX-o.clientX)/view.k;view.y+=(e.clientY-o.clientY)/view.k;draw()}};
+cv.onpointercancel=e=>ptr.delete(e.pointerId);
+cv.onpointerup=e=>{ptr.delete(e.pointerId);if(moved>5||!view)return;let best,bd=12;for(const p of[...pts,...res]){const[a,b]=P(p.x,p.y),d=Math.hypot(a-e.offsetX,b-e.offsetY);if(d<bd){bd=d;best=p}}$('pick').textContent=best?`${best.id}  X=${best.x.toFixed(3)} Y=${best.y.toFixed(3)} Z=${best.z.toFixed(4)}${best.cat?'  '+best.cat:'  original '+(best.desc||'')}`+(best.cat?'  '+desc(best):''):''};
+onresize=fit;
+const SET=['grid','near','cn','cf','tol','edge','off','sc','sf','mode','nd','sn'];
+const src=()=>({name:topoName,rows,dx,cols:COLS.map(i=>$(i).value)});
+function loadSrc(t){rows=t.rows;dx=t.dx;topoName=t.name;COLS.forEach((i,k)=>$(i).value=t.cols[k]);parse();$('tn').textContent='توپوگرافی: '+topoName}
+async function saveJob(q){const date=Date.now();try{await idb('readwrite',s=>s.put({type:'job',name:$('sn').value.trim()||surfName,date,src:src(),surfName,line,dT,res,q,set:SET.map(i=>$(i).value)},'job:'+date));listArc()}catch{$('st').textContent='⚠ ذخیره در آرشیو ممکن نشد؛ خروجی را همین حالا دانلود کنید.'}}
+async function allArc(){const keys=await idb('readonly',s=>s.getAllKeys()),vals=await idb('readonly',s=>s.getAll());return keys.map((k,i)=>[String(k),vals[i]]).filter(([k])=>/^(topo|job):/.test(k)).sort((a,b)=>b[1].date-a[1].date)}
+async function listArc(){let a=[];try{a=await allArc()}catch{}const box=$('arc');box.textContent=a.length?'':'هنوز چیزی ذخیره نشده است.';
+for(const[k,v]of a){const row=document.createElement('label'),t=document.createElement('span');t.textContent=`${v.type==='job'?'خیابان':'توپوگرافی'}: ${v.name} — ${new Date(v.date).toLocaleString('fa-IR')}${v.res?` (${v.res.length} نقطه)`:''}`;
+const o=document.createElement('button'),x=document.createElement('button'),g=document.createElement('span');o.textContent='باز کردن';x.textContent='حذف';o.onclick=()=>openArc(v);
+x.onclick=async()=>{if(!x.dataset.ok){x.dataset.ok=1;x.textContent='تأیید حذف';return}await idb('readwrite',s=>s.delete(k));listArc()};g.append(o,x);row.append(t,g);box.append(row)}}
+function openArc(v){if($('run').disabled)return;loadSrc(v.src);if(v.type!=='job')return keep();SET.forEach((i,k)=>$(i).value=v.set[k]);({line,dT,res,surfName}=v);ldx=null;lrows=[];tri=null;$('li').textContent=`سطح: ${surfName}، ${line.length} نقطه`;report(v.q);fit()}
+$('bk').onclick=async()=>save('topo-archive-backup.json',JSON.stringify(await allArc()));
+$('rs').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{for(const[k,v]of JSON.parse(await f.text()))if(/^(topo|job):/.test(k)&&v.src)await idb('readwrite',s=>s.put(v,k));listArc()}catch{$('arc').textContent='فایل پشتیبان معتبر نیست.'}e.target.value=''};
+listArc();
+idb('readonly',s=>s.get('topo')).then(t=>{if(!t||pts.length)return;rows=t.rows;dx=t.dx;topoName=t.name;COLS.forEach((i,k)=>$(i).value=t.cols[k]);parse();$('tn').textContent='توپوگرافی ذخیره‌شده: '+topoName}).catch(()=>{});
+
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></html>
